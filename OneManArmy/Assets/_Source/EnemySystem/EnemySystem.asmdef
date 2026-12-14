@@ -1,0 +1,8 @@
+{
+    "name": "EnemySystem",
+    "rootNamespace": "EnemySystem",
+    "references": [
+        "CombatSystem",
+        "WeaponSystem"
+    ]
+}

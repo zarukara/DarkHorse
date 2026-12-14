@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 441f60034e3d78e41897f7afdbd7da72, type: 3}
+  m_Name: RangedEnemyConfig
+  m_EditorClassIdentifier: EnemySystem::EnemySystem.EnemyConfig
+  Type: 1
+  Prefab: {fileID: 5354217142506023244, guid: 4b31bca8f1dd308488a8c58c671d8bdc, type: 3}
+  Health: 30
+  Speed: 2.5
+  Damage: 8
+  Interval: 2
+  AttackRange: 13
+  Windup: 0.2
+  PreferredDistance: 8
+  DistanceTolerance: 4
+  RouteSeconds: 4
+  PositionSpacing: 5
+  ProjectileSpeed: 8

@@ -1,0 +1,11 @@
+{
+    "name": "CoreSystem",
+    "rootNamespace": "CoreSystem",
+    "references": [
+        "CombatSystem",
+        "PlayerSystem",
+        "WeaponSystem",
+        "EnemySystem",
+        "VContainer"
+    ]
+}

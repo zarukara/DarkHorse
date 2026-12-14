@@ -1,0 +1,9 @@
+{
+    "name": "PlayerSystem",
+    "rootNamespace": "PlayerSystem",
+    "references": [
+        "CombatSystem",
+        "Unity.Cinemachine",
+        "Unity.InputSystem"
+    ]
+}

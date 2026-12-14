@@ -1,0 +1,51 @@
+using System;
+
+namespace CombatSystem
+{
+    public sealed class Health
+    {
+        public int Current { get; private set; }
+        public int Maximum { get; private set; }
+        public bool IsAlive => Current > 0;
+        public bool IsInvulnerable { get; set; }
+
+        public event Action<int, int> HealthChanged;
+        public event Action Died;
+
+        public Health(int maximum) => Reset(maximum);
+
+        public void Reset(int maximum)
+        {
+            if (maximum < 1)
+                throw new ArgumentOutOfRangeException(nameof(maximum));
+
+            Maximum = maximum;
+            IsInvulnerable = false;
+            SetCurrent(maximum);
+        }
+
+        public void Damage(int amount)
+        {
+            if (amount <= 0 || !IsAlive || IsInvulnerable)
+                return;
+
+            SetCurrent(Math.Max(0, Current - amount));
+            if (!IsAlive)
+                Died?.Invoke();
+        }
+
+        public void Heal(int amount)
+        {
+            if (amount > 0 && IsAlive && Current < Maximum)
+                SetCurrent(Current + Math.Min(amount, Maximum - Current));
+        }
+
+        private void SetCurrent(int value)
+        {
+            int previous = Current;
+            Current = value;
+            if (previous != value)
+                HealthChanged?.Invoke(previous, value);
+        }
+    }
+}
