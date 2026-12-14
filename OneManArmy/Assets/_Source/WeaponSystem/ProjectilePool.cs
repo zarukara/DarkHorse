@@ -19,11 +19,12 @@ namespace WeaponSystem
                 actionOnDestroy: shot => { if (shot) Object.Destroy(shot.gameObject); });
         }
 
-        public void Fire(ShotTarget target, Vector3 origin, Vector3 direction, int damage, float speed, float range)
+        public Vector3 Fire(ShotTarget target, Vector3 origin, Vector3 direction, int damage, float speed, float range)
         {
             Projectile shot = _pool.Get();
             shot.Launch(target, origin, direction, damage, speed, range);
             _active.Add(shot);
+            return shot.transform.position;
         }
 
         public void Tick(float deltaTime, Health player)

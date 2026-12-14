@@ -49,6 +49,7 @@ namespace WeaponSystem
             private readonly GameObject _sector;
             private readonly Mesh _mesh;
             private float _until;
+            private Vector3 _originOffset;
             private Quaternion _rotation;
 
             public Slot(ArsenalView view, Weapon weapon, int index)
@@ -57,8 +58,9 @@ namespace WeaponSystem
                 _weapon = weapon;
                 _index = index;
                 _model = Instantiate(weapon.Config.Model, view.transform).transform;
-                if (index > 0)
-                    _model.GetComponent<Renderer>().sharedMaterial = view._ghost;
+                // Composite models can keep their own materials on child renderers.
+                if (index > 0 && view._ghost && _model.TryGetComponent(out Renderer modelRenderer))
+                    modelRenderer.sharedMaterial = view._ghost;
 
                 if (weapon.Config.Type == AttackType.Melee)
                 {
@@ -87,6 +89,7 @@ namespace WeaponSystem
             private void OnAttack(Vector3 origin, Vector3 direction)
             {
                 _until = Time.time + _view._duration;
+                _originOffset = origin - _view.transform.position;
                 _rotation = Quaternion.LookRotation(direction);
                 _model.gameObject.SetActive(true);
                 if (_sector)
@@ -111,6 +114,14 @@ namespace WeaponSystem
 
                 if (_index > 0 && !attacking)
                     return;
+
+                if (_index > 0 && _weapon.Config.Type == AttackType.Ranged)
+                {
+                    // Follow the player while keeping the direction captured at launch.
+                    Vector3 origin = _view.transform.position + _originOffset;
+                    _model.SetPositionAndRotation(origin + _rotation * Vector3.forward, _rotation);
+                    return;
+                }
 
                 Quaternion facing = attacking ? _rotation : _view.transform.rotation;
                 Vector3 offset = _index == 0

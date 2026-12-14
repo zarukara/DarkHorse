@@ -48,10 +48,10 @@ namespace WeaponSystem
                 }
             }
 
-            _attack.Execute(Config, origin, direction.Value);
+            Vector3 attackOrigin = _attack.Execute(Config, origin, direction.Value);
             _cooldown = Config.Interval;
             _searchDelay = 0f;
-            AttackPerformed?.Invoke(origin, direction.Value);
+            AttackPerformed?.Invoke(attackOrigin, direction.Value);
         }
     }
 }
