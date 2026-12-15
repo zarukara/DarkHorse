@@ -1,0 +1,8 @@
+{
+    "name": "UISystem",
+    "rootNamespace": "UISystem",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ]
+}
