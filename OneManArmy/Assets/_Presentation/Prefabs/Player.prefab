@@ -182,7 +182,7 @@ MonoBehaviour:
   _controller: {fileID: 4610620629635436034}
   _actor: {fileID: 6601337927494310669}
   _health: 100
-  _speed: 6
+  _speed: 9
   _acceleration: 65
   _turnSpeed: 1080
 --- !u!114 &423271693186589721
