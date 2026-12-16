@@ -1,6 +1,7 @@
 using System;
 using EnemySystem;
 using PlayerSystem;
+using UISystem;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer.Unity;
@@ -20,13 +21,20 @@ namespace CoreSystem
         private readonly ProjectilePool _shots;
         private readonly WeaponInventory _inventory;
         private readonly ArsenalView _arsenal;
+        private readonly WaveSchedule _waves;
+        private readonly WaveHud _hud;
         private readonly Vector3 _start;
 
-        private enum RunState { Ready, Running, Dead, Leaving }
+        private enum RunState { Ready, Running, Completed, Dead, Leaving }
         private RunState _state;
+        private double _remainingSeconds;
+
+        public event Action WaveStarted;
+        public event Action WaveCompleted;
 
         public CombatRun(Arena arena, PlayerMotor player, FollowCamera camera, PlayerControls controls,
-            EnemySpawner enemies, ProjectilePool shots, WeaponInventory inventory, ArsenalView arsenal)
+            EnemySpawner enemies, ProjectilePool shots, WeaponInventory inventory, ArsenalView arsenal,
+            WaveSchedule waves, WaveHud hud)
         {
             _arena = arena;
             _player = player;
@@ -36,6 +44,8 @@ namespace CoreSystem
             _shots = shots;
             _inventory = inventory;
             _arsenal = arsenal;
+            _waves = waves;
+            _hud = hud;
             _start = player.transform.position;
         }
 
@@ -59,7 +69,12 @@ namespace CoreSystem
             Physics.SyncTransforms();
             if (_state != RunState.Ready)
                 Debug.Log("Run restarted.");
+
+            int duration = Mathf.Max(1, _waves.WaveDurationSeconds);
+            _remainingSeconds = duration;
+            _hud.ResetView(duration);
             _state = RunState.Running;
+            WaveStarted?.Invoke();
         }
 
         public void Tick()
@@ -90,7 +105,16 @@ namespace CoreSystem
                 Debug.Log($"Invulnerability: {health.IsInvulnerable}");
             }
 
-            Step(Time.deltaTime, _controls.Movement, _controls.Cursor);
+            // Resolve hits in the final slice of combat before awarding the wave.
+            double deltaTime = Math.Min(Time.deltaTime, _remainingSeconds);
+            Step((float)deltaTime, _controls.Movement, _controls.Cursor);
+            if (_state != RunState.Running)
+                return;
+
+            _remainingSeconds -= deltaTime;
+            _hud.SetTime((int)Math.Ceiling(_remainingSeconds));
+            if (_remainingSeconds <= 0)
+                CompleteWave();
         }
 
         private void Step(float deltaTime, Vector2 input, Vector2? cursor)
@@ -110,6 +134,18 @@ namespace CoreSystem
             _inventory.Tick(deltaTime, origin, manualAim);
             _shots.Tick(deltaTime, _player.Actor.Health);
             _enemies.RecycleDead();
+        }
+
+        private void CompleteWave()
+        {
+            _state = RunState.Completed;
+            _enemies.Clear();
+            _shots.Clear();
+            _arsenal.ResetView();
+            var health = _player.Actor.Health;
+            health.Heal(health.Maximum);
+            _hud.ShowCompletion();
+            WaveCompleted?.Invoke();
         }
 
         private void OnDeath()

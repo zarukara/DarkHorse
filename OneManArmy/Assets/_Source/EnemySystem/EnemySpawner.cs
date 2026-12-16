@@ -120,7 +120,7 @@ namespace EnemySystem
                 enemy.Destroy();
         }
 
-        private void Clear()
+        public void Clear()
         {
             for (int i = _active.Count - 1; i >= 0; i--)
                 Release(i);

@@ -14,10 +14,14 @@ namespace EnemySystem
     [AddComponentMenu("Combat/Порядок волн")]
     public sealed class WaveSchedule : MonoBehaviour
     {
-        [Header("Волны идут сверху вниз по иерархии")]
-        [Header("Ctrl+D на волне — добавить копию")]
-        [Header("Выключенные волны пропускаются")]
-        [Tooltip("Что делать, когда закончится последняя активная волна.")]
+        [Header("Аркадная волна")]
+        [Tooltip("Общая длительность боя в секундах, включая паузу перед первой группой.")]
+        [Min(1)] public int WaveDurationSeconds = 60;
+
+        [Header("Этапы спавна идут сверху вниз по иерархии")]
+        [Header("Ctrl+D на этапе — добавить копию")]
+        [Header("Выключенные этапы пропускаются")]
+        [Tooltip("Что делать, если расписание спавна закончилось раньше таймера волны.")]
         [SerializeField] private WaveEnding _afterLastWave;
 
         [Header("Лимит врагов и безопасная дистанция от игрока")]

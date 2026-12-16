@@ -1,6 +1,7 @@
 using CombatSystem;
 using EnemySystem;
 using PlayerSystem;
+using UISystem;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -17,6 +18,7 @@ namespace CoreSystem
         [SerializeField] private LoadoutConfig _loadout;
         [SerializeField] private WaveSchedule _waves;
         [SerializeField] private Projectile _projectile;
+        [SerializeField] private WaveHud _waveHud;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -26,6 +28,7 @@ namespace CoreSystem
             builder.RegisterInstance(_arsenal);
             builder.RegisterInstance(_waves);
             builder.RegisterInstance(_projectile);
+            builder.RegisterInstance(_waveHud);
 
             builder.Register<PlayerControls>(Lifetime.Singleton);
             builder.Register<ProjectilePool>(Lifetime.Singleton);
@@ -35,7 +38,7 @@ namespace CoreSystem
             builder.Register<WeaponInventory>(Lifetime.Singleton)
                 .WithParameter<WeaponConfig[]>(resolver =>
                     resolver.TryResolve<WeaponConfig[]>(out var selected) ? selected : _loadout.Weapons);
-            builder.RegisterEntryPoint<CombatRun>();
+            builder.RegisterEntryPoint<CombatRun>().AsSelf();
         }
     }
 }
