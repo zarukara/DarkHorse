@@ -24,14 +24,17 @@ namespace CoreSystem
             builder.RegisterInstance(_player);
             builder.RegisterInstance(_camera);
             builder.RegisterInstance(_arsenal);
-            builder.RegisterInstance(_loadout);
             builder.RegisterInstance(_waves);
             builder.RegisterInstance(_projectile);
 
             builder.Register<PlayerControls>(Lifetime.Singleton);
             builder.Register<ProjectilePool>(Lifetime.Singleton);
             builder.Register<EnemySpawner>(Lifetime.Singleton).AsSelf().As<IEnemyTargets>();
-            builder.Register<WeaponInventory>(Lifetime.Singleton);
+
+            // Opening CombatSandbox directly keeps the prototype loadout.
+            builder.Register<WeaponInventory>(Lifetime.Singleton)
+                .WithParameter<WeaponConfig[]>(resolver =>
+                    resolver.TryResolve<WeaponConfig[]>(out var selected) ? selected : _loadout.Weapons);
             builder.RegisterEntryPoint<CombatRun>();
         }
     }

@@ -11,6 +11,7 @@ namespace PlayerSystem
         private readonly InputAction _aim;
         private readonly InputAction _cursor;
         private readonly InputAction _restart;
+        private readonly InputAction _returnToMenu;
         private readonly InputAction _invulnerability;
 
         public PlayerControls()
@@ -21,6 +22,7 @@ namespace PlayerSystem
                 .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
             _aim = _map.AddAction("Manual aim", InputActionType.Button, "<Mouse>/leftButton");
             _cursor = _map.AddAction("Cursor", InputActionType.Value, "<Mouse>/position");
+            _returnToMenu = _map.AddAction("Return to menu", InputActionType.Button, "<Keyboard>/escape");
             _restart = _map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
             _invulnerability = _map.AddAction("Invulnerability", InputActionType.Button, "<Keyboard>/f1");
             _map.Enable();
@@ -28,6 +30,7 @@ namespace PlayerSystem
 
         public Vector2 Movement => _move.ReadValue<Vector2>();
         public Vector2? Cursor => _aim.IsPressed() ? _cursor.ReadValue<Vector2>() : null;
+        public bool ReturnToMenuPressed => _returnToMenu.WasPressedThisFrame();
         public bool RestartPressed => _restart.WasPressedThisFrame();
         public bool InvulnerabilityPressed => _invulnerability.WasPressedThisFrame();
 

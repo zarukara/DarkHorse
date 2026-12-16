@@ -2,6 +2,7 @@ using System;
 using EnemySystem;
 using PlayerSystem;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using VContainer.Unity;
 using WeaponSystem;
 
@@ -9,6 +10,8 @@ namespace CoreSystem
 {
     public sealed class CombatRun : IStartable, ITickable, IDisposable
     {
+        private const int MainMenuBuildIndex = 0;
+
         private readonly Arena _arena;
         private readonly PlayerMotor _player;
         private readonly FollowCamera _camera;
@@ -19,7 +22,7 @@ namespace CoreSystem
         private readonly ArsenalView _arsenal;
         private readonly Vector3 _start;
 
-        private enum RunState { Ready, Running, Dead }
+        private enum RunState { Ready, Running, Dead, Leaving }
         private RunState _state;
 
         public CombatRun(Arena arena, PlayerMotor player, FollowCamera camera, PlayerControls controls,
@@ -61,6 +64,16 @@ namespace CoreSystem
 
         public void Tick()
         {
+            if (_state == RunState.Leaving)
+                return;
+
+            if (_controls.ReturnToMenuPressed)
+            {
+                _state = RunState.Leaving;
+                SceneManager.LoadSceneAsync(MainMenuBuildIndex, LoadSceneMode.Single);
+                return;
+            }
+
             if (_controls.RestartPressed)
             {
                 Restart();

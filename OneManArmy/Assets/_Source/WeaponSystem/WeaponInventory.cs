@@ -9,14 +9,14 @@ namespace WeaponSystem
         private readonly Weapon[] _weapons;
         public IReadOnlyList<Weapon> Weapons => _weapons;
 
-        public WeaponInventory(LoadoutConfig loadout, IEnemyTargets targets, ProjectilePool shots)
+        public WeaponInventory(WeaponConfig[] startingWeapons, IEnemyTargets targets, ProjectilePool shots)
         {
             var melee = new MeleeAttack(targets);
             var ranged = new RangedAttack(shots);
-            _weapons = new Weapon[loadout.Weapons.Length];
+            _weapons = new Weapon[startingWeapons.Length];
             for (int i = 0; i < _weapons.Length; i++)
             {
-                WeaponConfig config = loadout.Weapons[i];
+                WeaponConfig config = startingWeapons[i];
                 _weapons[i] = new Weapon(config, config.Type == AttackType.Melee ? melee : ranged, targets);
             }
         }

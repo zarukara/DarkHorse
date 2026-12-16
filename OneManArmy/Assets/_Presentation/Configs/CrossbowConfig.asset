@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99192c7f531ece24289b54dea03950de, type: 3}
   m_Name: CrossbowConfig
   m_EditorClassIdentifier: WeaponSystem::WeaponSystem.WeaponConfig
+  DisplayName: "\u0410\u0440\u0431\u0430\u043B\u0435\u0442"
   Type: 1
   Damage: 20
   Interval: 0.9

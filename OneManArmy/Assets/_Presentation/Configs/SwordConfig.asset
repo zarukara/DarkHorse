@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99192c7f531ece24289b54dea03950de, type: 3}
   m_Name: SwordConfig
   m_EditorClassIdentifier: WeaponSystem::WeaponSystem.WeaponConfig
+  DisplayName: "\u041C\u0435\u0447"
   Type: 0
   Damage: 25
   Interval: 0.7

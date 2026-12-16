@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10b6da6600d49a44e845bcca7c50b22a, type: 3}
   m_Name: LoadoutConfig
   m_EditorClassIdentifier: WeaponSystem::WeaponSystem.LoadoutConfig
+  StartingSlots: 1
   Weapons:
   - {fileID: 11400000, guid: b9ddf01331cb9b247b75dcfda0d1dbd7, type: 2}
   - {fileID: 11400000, guid: 1121d83b86bdc07488da51480514409d, type: 2}

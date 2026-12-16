@@ -7,6 +7,7 @@ namespace WeaponSystem
     [CreateAssetMenu(menuName = "Combat/Weapon")]
     public sealed class WeaponConfig : ScriptableObject
     {
+        public string DisplayName;
         public AttackType Type;
         [Min(1)] public int Damage = 25;
         [Min(0.01f)] public float Interval = 0.7f;

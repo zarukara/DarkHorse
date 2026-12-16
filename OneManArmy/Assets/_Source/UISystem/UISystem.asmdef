@@ -2,6 +2,7 @@
     "name": "UISystem",
     "rootNamespace": "UISystem",
     "references": [
+        "WeaponSystem",
         "UnityEngine.UI",
         "Unity.TextMeshPro"
     ]
