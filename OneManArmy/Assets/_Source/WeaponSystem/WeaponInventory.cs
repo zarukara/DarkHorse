@@ -21,10 +21,15 @@ namespace WeaponSystem
             }
         }
 
-        public void Tick(float deltaTime, Vector3 origin, Vector3? manualAim)
+        public Vector3? Tick(float deltaTime, Vector3 origin, Vector3? manualAim)
         {
-            foreach (Weapon weapon in _weapons)
-                weapon.Tick(deltaTime, origin, manualAim);
+            if (_weapons.Length == 0)
+                return null;
+
+            Vector3? primaryAim = _weapons[0].Tick(deltaTime, origin, manualAim, trackAim: true);
+            for (int i = 1; i < _weapons.Length; i++)
+                _weapons[i].Tick(deltaTime, origin, manualAim);
+            return primaryAim;
         }
 
         public void Reset()

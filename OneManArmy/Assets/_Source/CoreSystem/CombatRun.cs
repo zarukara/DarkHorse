@@ -131,7 +131,9 @@ namespace CoreSystem
             if (_state != RunState.Running)
                 return;
 
-            _inventory.Tick(deltaTime, origin, manualAim);
+            Vector3? primaryAim = _inventory.Tick(deltaTime, origin, manualAim);
+            if (primaryAim.HasValue)
+                _arsenal.AimPrimary(primaryAim.Value, manualAim.HasValue, deltaTime);
             _shots.Tick(deltaTime, _player.Actor.Health);
             _enemies.RecycleDead();
         }
@@ -141,7 +143,7 @@ namespace CoreSystem
             _state = RunState.Completed;
             _enemies.Clear();
             _shots.Clear();
-            _arsenal.ResetView();
+            _arsenal.ClearAttackEffects();
             var health = _player.Actor.Health;
             health.Heal(health.Maximum);
             _hud.ShowCompletion();
@@ -151,7 +153,7 @@ namespace CoreSystem
         private void OnDeath()
         {
             _state = RunState.Dead;
-            _arsenal.ResetView();
+            _arsenal.ClearAttackEffects();
             _player.gameObject.SetActive(false);
             Debug.Log("Player died. Press R to restart.");
         }

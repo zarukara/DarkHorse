@@ -8,17 +8,35 @@ namespace WeaponSystem
         [SerializeField] private Material _ghost;
         [SerializeField] private Material _sector;
         [SerializeField, Min(0.01f)] private float _duration = 0.16f;
+        [Tooltip("Скорость поворота основного оружия при автонаведении, градусов в секунду.")]
+        [SerializeField, Min(1f)] private float _primaryTurnSpeed = 1080f;
 
         private Slot[] _slots;
+        private Quaternion _primaryRotation;
 
         public void Bind(WeaponInventory inventory)
         {
+            _primaryRotation = transform.rotation;
             _slots = new Slot[inventory.Weapons.Count];
             for (int i = 0; i < _slots.Length; i++)
                 _slots[i] = new Slot(this, inventory.Weapons[i], i);
         }
 
+        public void AimPrimary(Vector3 direction, bool manual, float deltaTime)
+        {
+            Quaternion target = Quaternion.LookRotation(direction);
+            _primaryRotation = manual
+                ? target
+                : Quaternion.RotateTowards(_primaryRotation, target, _primaryTurnSpeed * deltaTime);
+        }
+
         public void ResetView()
+        {
+            _primaryRotation = transform.rotation;
+            ClearAttackEffects();
+        }
+
+        public void ClearAttackEffects()
         {
             foreach (Slot slot in _slots)
                 slot.Reset();
@@ -123,7 +141,7 @@ namespace WeaponSystem
                     return;
                 }
 
-                Quaternion facing = attacking ? _rotation : _view.transform.rotation;
+                Quaternion facing = _index == 0 ? _view._primaryRotation : _rotation;
                 Vector3 offset = _index == 0
                     ? new Vector3(0.48f, 0.85f, 0.75f)
                     : new Vector3(-0.7f, 1.15f + 0.3f * _index, 0.48f);

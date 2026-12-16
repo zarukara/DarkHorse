@@ -27,31 +27,31 @@ namespace WeaponSystem
             _searchDelay = 0f;
         }
 
-        public void Tick(float deltaTime, Vector3 origin, Vector3? manualAim)
+        public Vector3? Tick(float deltaTime, Vector3 origin, Vector3? manualAim, bool trackAim = false)
         {
             _cooldown -= deltaTime;
             _searchDelay -= deltaTime;
-            if (_cooldown > 0f)
-                return;
+            bool ready = _cooldown <= 0f && (manualAim.HasValue || _searchDelay <= 0f);
+            if (!ready && !trackAim)
+                return null;
 
-            Vector3? direction = manualAim;
+            // Tracking shares the attack's exact direction, but never bypasses its timers.
+            Vector3? direction = manualAim ?? TargetSelector.NearestDirection(_targets, origin, Config.Range);
+            if (!ready)
+                return direction;
+
             if (!direction.HasValue)
             {
-                if (_searchDelay > 0f || _targets.Count == 0)
-                    return;
-
-                direction = TargetSelector.NearestDirection(_targets, origin, Config.Range);
-                if (!direction.HasValue)
-                {
+                if (_targets.Count > 0)
                     _searchDelay = 0.05f;
-                    return;
-                }
+                return null;
             }
 
             Vector3 attackOrigin = _attack.Execute(Config, origin, direction.Value);
             _cooldown = Config.Interval;
             _searchDelay = 0f;
             AttackPerformed?.Invoke(attackOrigin, direction.Value);
+            return direction;
         }
     }
 }
