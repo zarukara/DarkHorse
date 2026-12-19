@@ -21,20 +21,25 @@ namespace CoreSystem
         private readonly ProjectilePool _shots;
         private readonly WeaponInventory _inventory;
         private readonly ArsenalView _arsenal;
-        private readonly WaveSchedule _waves;
+        private readonly IWaveSource _waves;
         private readonly WaveHud _hud;
+        private readonly RunProgress _progress;
+        private readonly GoldPickups _coins;
         private readonly Vector3 _start;
 
         private enum RunState { Ready, Running, Completed, Dead, Leaving }
         private RunState _state;
         private double _remainingSeconds;
 
+        public WaveParameters Wave { get; private set; }
+        public int WaveNumber => Wave.Number;
+
         public event Action WaveStarted;
         public event Action WaveCompleted;
 
         public CombatRun(Arena arena, PlayerMotor player, FollowCamera camera, PlayerControls controls,
             EnemySpawner enemies, ProjectilePool shots, WeaponInventory inventory, ArsenalView arsenal,
-            WaveSchedule waves, WaveHud hud)
+            IWaveSource waves, WaveHud hud, RunProgress progress, GoldPickups coins)
         {
             _arena = arena;
             _player = player;
@@ -46,6 +51,8 @@ namespace CoreSystem
             _arsenal = arsenal;
             _waves = waves;
             _hud = hud;
+            _progress = progress;
+            _coins = coins;
             _start = player.transform.position;
         }
 
@@ -53,13 +60,25 @@ namespace CoreSystem
         {
             _arsenal.Bind(_inventory);
             _player.Actor.Health.Died += OnDeath;
+            _enemies.EnemyKilled += OnKill;
+            _progress.GoldChanged += OnGoldChanged;
+            _progress.ExperienceChanged += OnExperienceChanged;
+            NextWave();
+        }
+
+        private void NextWave()
+        {
+            Wave = _waves.Next();
+            _progress.SaveCheckpoint();
             Restart();
         }
 
         private void Restart()
         {
+            _coins.Clear();
+            _progress.RestoreCheckpoint();
             _arena.ApplySize();
-            _enemies.Reset(_arena.HalfSize);
+            _enemies.Reset(_arena.HalfSize, Wave);
             _shots.Clear();
             _inventory.Reset();
             _player.gameObject.SetActive(true);
@@ -67,12 +86,14 @@ namespace CoreSystem
             _camera.ResetView();
             _arsenal.ResetView();
             Physics.SyncTransforms();
-            if (_state != RunState.Ready)
-                Debug.Log("Run restarted.");
 
-            int duration = Mathf.Max(1, _waves.WaveDurationSeconds);
-            _remainingSeconds = duration;
-            _hud.ResetView(duration);
+            _remainingSeconds = Wave.Duration;
+            _hud.ResetView(Wave.Duration);
+            OnGoldChanged(_progress.Gold);
+            OnExperienceChanged(_progress.Experience, _progress.RequiredExperience);
+#if UNITY_EDITOR
+            _hud.SetDebugWave(Wave.Profile, Wave.Archetype, Wave.EnemyLimit);
+#endif
             _state = RunState.Running;
             WaveStarted?.Invoke();
         }
@@ -85,6 +106,7 @@ namespace CoreSystem
             if (_controls.ReturnToMenuPressed)
             {
                 _state = RunState.Leaving;
+                _coins.Clear();
                 SceneManager.LoadSceneAsync(MainMenuBuildIndex, LoadSceneMode.Single);
                 return;
             }
@@ -92,6 +114,12 @@ namespace CoreSystem
             if (_controls.RestartPressed)
             {
                 Restart();
+                return;
+            }
+
+            if (_state == RunState.Completed && _controls.NextWavePressed)
+            {
+                NextWave();
                 return;
             }
 
@@ -135,29 +163,59 @@ namespace CoreSystem
             if (primaryAim.HasValue)
                 _arsenal.AimPrimary(primaryAim.Value, manualAim.HasValue, deltaTime);
             _shots.Tick(deltaTime, _player.Actor.Health);
+            if (_state != RunState.Running)
+                return;
+
             _enemies.RecycleDead();
+            _coins.Tick(deltaTime, origin);
+#if UNITY_EDITOR
+            _hud.SetEnemyCount(_enemies.Count);
+#endif
         }
 
         private void CompleteWave()
         {
             _state = RunState.Completed;
+            _coins.Clear(collect: true);
             _enemies.Clear();
             _shots.Clear();
             _arsenal.ClearAttackEffects();
             var health = _player.Actor.Health;
             health.Heal(health.Maximum);
-            _hud.ShowCompletion();
+#if UNITY_EDITOR
+            _hud.SetEnemyCount(0);
+#endif
+            _hud.ShowCompletion(WaveNumber, _progress.Kills, _progress.WaveGold, _progress.WaveExperience);
             WaveCompleted?.Invoke();
+        }
+
+        private void OnGoldChanged(long value) => _hud.SetGold(WaveNumber, value);
+
+        private void OnExperienceChanged(int current, int required) =>
+            _hud.SetProgress(_progress.Level, current, required, _progress.SkillPoints);
+
+        private void OnKill(Vector3 position, EnemyConfig enemy)
+        {
+            _progress.RecordKill();
+            _progress.AddExperience(Mathf.RoundToInt(enemy.Experience * Wave.Experience));
+            _coins.Drop(position, Mathf.RoundToInt(enemy.Gold * Wave.Gold));
         }
 
         private void OnDeath()
         {
             _state = RunState.Dead;
+            _coins.Clear();
             _arsenal.ClearAttackEffects();
             _player.gameObject.SetActive(false);
             Debug.Log("Player died. Press R to restart.");
         }
 
-        public void Dispose() => _player.Actor.Health.Died -= OnDeath;
+        public void Dispose()
+        {
+            _player.Actor.Health.Died -= OnDeath;
+            _enemies.EnemyKilled -= OnKill;
+            _progress.GoldChanged -= OnGoldChanged;
+            _progress.ExperienceChanged -= OnExperienceChanged;
+        }
     }
 }

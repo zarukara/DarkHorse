@@ -35,12 +35,12 @@ namespace EnemySystem
 
     internal sealed class EnemyFactory : IDisposable
     {
-        private readonly EnemyConfig _config;
+        public EnemyConfig Config { get; }
         private readonly ObjectPool<Enemy> _pool;
 
         public EnemyFactory(EnemyConfig config, ProjectilePool shots, IReadOnlyList<Enemy> enemies)
         {
-            _config = config;
+            Config = config;
             _pool = new ObjectPool<Enemy>(() =>
             {
                 IEnemyBehaviour behaviour = config.Type == EnemyType.Melee
@@ -50,11 +50,12 @@ namespace EnemySystem
             }, actionOnRelease: enemy => enemy.Hide(), actionOnDestroy: enemy => enemy.Destroy());
         }
 
-        public Enemy Spawn(Vector3 position, float extent)
+        public Enemy Spawn(Vector3 position, float extent, WaveParameters wave)
         {
             Enemy enemy = _pool.Get();
-            enemy.Behaviour.Reset(extent);
-            enemy.Actor.Respawn(_config.Health, position);
+            var stats = new EnemyStats(Config, wave);
+            enemy.Behaviour.Reset(extent, stats);
+            enemy.Actor.Respawn(stats.Health, position);
             enemy.Actor.gameObject.SetActive(true);
             return enemy;
         }

@@ -8,6 +8,7 @@ namespace EnemySystem
     internal sealed class RangedBehaviour : IEnemyBehaviour
     {
         private readonly EnemyConfig _config;
+        private EnemyStats _stats;
         private readonly ProjectilePool _shots;
         private readonly IReadOnlyList<Enemy> _enemies;
         private Vector3 _destination;
@@ -22,8 +23,9 @@ namespace EnemySystem
             _enemies = enemies;
         }
 
-        public void Reset(float extent)
+        public void Reset(float extent, EnemyStats stats)
         {
+            _stats = stats;
             _extent = extent;
             _destination = Vector3.zero;
             _routeTime = 0f;
@@ -41,7 +43,7 @@ namespace EnemySystem
             if (_cooldown <= 0f && offset.sqrMagnitude <= rangeSquared)
             {
                 Vector3 direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector3.forward;
-                _shots.Fire(ShotTarget.Player, position, direction, _config.Damage,
+                _shots.Fire(ShotTarget.Player, position, direction, _stats.Damage,
                     _config.ProjectileSpeed, _config.AttackRange);
                 if (actor.Pose)
                     actor.Pose.Strike(0.42f, 1.4f);
@@ -57,7 +59,7 @@ namespace EnemySystem
                 _routeTime = _config.RouteSeconds * Random.Range(0.8f, 1.2f);
             }
 
-            return Vector3.ClampMagnitude(_destination - position, _config.Speed * deltaTime);
+            return Vector3.ClampMagnitude(_destination - position, _stats.Speed * deltaTime);
         }
 
         private Vector3 ChoosePosition(Vector3 position, Vector3 target)
@@ -85,7 +87,7 @@ namespace EnemySystem
 
                 // Prefer open flanks, avoiding short hops and paths through the player.
                 float score = FreeSpace(point) + Mathf.Min(clearance, inner)
-                    + Mathf.Min(length, _config.Speed * _config.RouteSeconds)
+                    + Mathf.Min(length, _stats.Speed * _config.RouteSeconds)
                     - Mathf.Max(0f, inner - (point - target).magnitude);
                 if (score > bestScore)
                 {
