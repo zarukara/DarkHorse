@@ -14,18 +14,13 @@ namespace EnemySystem
     [AddComponentMenu("Combat/Порядок волн")]
     public sealed class WaveSchedule : MonoBehaviour
     {
-        [Header("Аркадная волна")]
-        [Tooltip("Общая длительность боя в секундах, включая паузу перед первой группой.")]
-        [Min(1)] public int WaveDurationSeconds = 60;
-
         [Header("Этапы спавна идут сверху вниз по иерархии")]
         [Header("Ctrl+D на этапе — добавить копию")]
         [Header("Выключенные этапы пропускаются")]
         [Tooltip("Что делать, если расписание спавна закончилось раньше таймера волны.")]
         [SerializeField] private WaveEnding _afterLastWave;
 
-        [Header("Лимит врагов и безопасная дистанция от игрока")]
-        [Min(1)] public int MaxActive = 150;
+        [Header("Безопасная дистанция от игрока")]
         [Min(0f)] public float SafeDistance = 10f;
 
         [Header("Типы врагов · ближний бой и стрелки")]
@@ -44,9 +39,11 @@ namespace EnemySystem
         private int _index;
         private double _elapsed;
         private double _nextGroup;
+        private float _spawnRate;
 
-        public void Restart()
+        public void Restart(float spawnRate)
         {
+            _spawnRate = spawnRate;
             _waves.Clear();
             if (isActiveAndEnabled)
             {
@@ -78,7 +75,7 @@ namespace EnemySystem
                         return false;
 
                     float interval = Mathf.Lerp(wave.StartInterval, wave.EndInterval, (float)(_nextGroup / duration));
-                    _nextGroup += Mathf.Max(0.1f, interval);
+                    _nextGroup += Mathf.Max(0.1f, interval / _spawnRate);
                     return true;
                 }
 

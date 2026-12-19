@@ -17,6 +17,8 @@ namespace CoreSystem
         [SerializeField] private ArsenalView _arsenal;
         [SerializeField] private LoadoutConfig _loadout;
         [SerializeField] private WaveSchedule _waves;
+        [SerializeField] private ArcadeConfig _arcade;
+        [SerializeField] private ProgressionConfig _progression;
         [SerializeField] private Projectile _projectile;
         [SerializeField] private WaveHud _waveHud;
 
@@ -27,6 +29,12 @@ namespace CoreSystem
             builder.RegisterInstance(_camera);
             builder.RegisterInstance(_arsenal);
             builder.RegisterInstance(_waves);
+            builder.RegisterInstance(_arcade);
+            builder.RegisterInstance(_progression);
+            builder.Register<RunProgress>(Lifetime.Singleton);
+            builder.Register<GoldPickups>(Lifetime.Singleton);
+            builder.Register<IWaveSource>(_ => new ArcadeWaveSource(_arcade, System.Environment.TickCount),
+                Lifetime.Singleton);
             builder.RegisterInstance(_projectile);
             builder.RegisterInstance(_waveHud);
 

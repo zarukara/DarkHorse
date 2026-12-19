@@ -15,6 +15,10 @@ namespace EnemySystem
         [Min(1)] public int Damage = 10;
         [Min(0.01f)] public float Interval = 1f;
         [Min(0.1f)] public float AttackRange = 1.65f;
+        [Header("Награда за убийство")]
+        [Min(0)] public int Gold = 2;
+        [Min(0)] public int Experience = 5;
+
         [Header("Ближний бой")]
         [Min(0f)] public float Windup = 0.2f;
 

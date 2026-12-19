@@ -1,0 +1,9 @@
+{
+    "name": "CoreSystem.Editor",
+    "rootNamespace": "CoreSystem",
+    "references": [
+        "EnemySystem",
+        "VContainer"
+    ],
+    "includePlatforms": ["Editor"]
+}

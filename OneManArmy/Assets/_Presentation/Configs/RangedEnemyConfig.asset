@@ -19,6 +19,8 @@ MonoBehaviour:
   Damage: 8
   Interval: 2
   AttackRange: 13
+  Gold: 3
+  Experience: 8
   Windup: 0.2
   PreferredDistance: 8
   DistanceTolerance: 4
