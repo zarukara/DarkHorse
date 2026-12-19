@@ -32,6 +32,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7527732175149780203}
+  - {fileID: 8258102445680997027}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &3275250368904563954
@@ -69,10 +70,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d16d8fb2826a584438e2003e20754858, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CombatSystem::CombatSystem.Combatant
-  _body: {fileID: 6758023345620696747}
+  _body: {fileID: 6901470203096020675}
+  _pose: {fileID: 6621632018462644672}
   _flashDuration: 0.1
-  _hitColor: {r: 1, g: 1, b: 1, a: 1}
-  _windupColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _hitColor: {r: 4.8, g: 3.5, b: 2.8, a: 1}
+  _windupColor: {r: 5.3, g: 1.87, b: 0.12, a: 1}
 --- !u!1 &6109895912129970690
 GameObject:
   m_ObjectHideFlags: 0
@@ -121,7 +123,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6109895912129970690}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -163,3 +165,98 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &2002139753367997100
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6628572463415993566}
+    m_Modifications:
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8223924316590894248, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      propertyPath: m_Name
+      value: MeleeEnemyVisual
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8223924316590894248, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6621632018462644672}
+  m_SourcePrefab: {fileID: 100100000, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+--- !u!95 &1368290157402231196 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 663194462120287024, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+  m_PrefabInstance: {fileID: 2002139753367997100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &6901470203096020675 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4904408908850478191, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+  m_PrefabInstance: {fileID: 2002139753367997100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7631412139947255300 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8223924316590894248, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+  m_PrefabInstance: {fileID: 2002139753367997100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6621632018462644672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7631412139947255300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee586841a9168fe44a25b39b131ebbdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CombatSystem::CombatSystem.CombatPose
+  _animator: {fileID: 1368290157402231196}
+  _attack: {fileID: 7400000, guid: 20210d22351efa04b933042f45ae1af6, type: 2}
+  _fallDuration: 1.13
+--- !u!4 &8258102445680997027 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7589597902652684303, guid: 743e2f4f7c82f4546b25bf96b89e94eb, type: 3}
+  m_PrefabInstance: {fileID: 2002139753367997100}
+  m_PrefabAsset: {fileID: 0}

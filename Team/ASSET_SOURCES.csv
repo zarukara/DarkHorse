@@ -1,0 +1,16 @@
+date,asset,reference,tool,work,rights_notes
+2026-12-19,Knight,MainCharacter.PNG,Procedural mesh authoring and Blockbench 5.2.2,Faceted armour closed helm cloth rig sword grip and five clips,New geometry and motion based on user-supplied concept. Concept rights not independently verified
+2026-12-19,MeleeEnemy,2 Enemies.jpg,Procedural mesh authoring and Blockbench 5.2.2,Shared articulated base kettle helm asymmetric armour and five clips,New geometry and motion based on user-supplied concept. Concept rights not independently verified
+2026-12-19,RangedEnemy,2 Enemies.jpg,Procedural mesh authoring and Blockbench 5.2.2,Shared articulated base folded hood crossbow grip and five clips,New geometry and motion based on user-supplied concept. Concept rights not independently verified
+2026-12-19,Club,2 Enemies.jpg,Procedural mesh authoring and Blockbench 5.2.2,Studded wooden club with metal bands and grip,New geometry based on user-supplied concept. Concept rights not independently verified
+2026-12-19,Sword,2 weapons of 2 Enemies.jpg and MainCharacter.PNG,Procedural mesh authoring and Blockbench 5.2.2,Double-edged sword with fuller and wrapped two-hand grip,New geometry based on user-supplied concepts. Concept rights not independently verified
+2026-12-19,Crossbow,2 weapons of 2 Enemies.jpg,Procedural mesh authoring and Blockbench 5.2.2,Curved limbs stock stirrup and moving string,New geometry based on user-supplied concept. Concept rights not independently verified
+2026-12-19,Foundry,OMA_Codex.md and supplied palette references,Python NumPy Pillow,Generated shared colour atlas with grain and wear,Procedural texture without imported image pixels
+2026-12-19,ArtPreview,New models above,Unity 6000.3.30f1 URP and ModernGL,Animation controllers lighting test scene stills and video,Project assets above. No external models textures or audio files used
+2026-12-19,FloorTile,Art.PNG and ArtList.jpg,Procedural geometry and Blockbench 5.2.2,4 m floor module and custom UVs for courtyard,New geometry based on the supplied reference
+2026-12-19,WallLow,Art.PNG and ArtList.jpg,Procedural geometry and Blockbench 5.2.2,Bevelled stone blocks and parapet,New geometry based on the supplied reference
+2026-12-19,Pillar,Art.PNG and ArtList.jpg,Procedural geometry and Blockbench 5.2.2,Dressed stone support with plinth and capital,New geometry based on the supplied reference
+2026-12-19,Banner,Art.PNG and ArtList.jpg,Procedural geometry and Blockbench 5.2.2,Folded fabric with worn heraldic cross,New geometry based on the supplied reference
+2026-12-19,Brazier,Art.PNG and ArtList.jpg,Procedural geometry and Blockbench 5.2.2 and Unity,Bowl hardware animated tongues of fire and sparks,New geometry based on the supplied reference
+2026-12-19,KnightBow,MainCharacter.PNG and 2 weapons of 2 Enemies.jpg,Procedural geometry and Blockbench 5.2.2 and Unity,Knight and crossbow with five fitted clips,Uses project assets Knight and Crossbow
+2026-12-19,CourtyardVisual,Art.PNG and OMA_Codex.md,Python NumPy OpenCV and Unity 6000.3.30f1,Unique relief floor gate vaults rubble foliage lighting and strike texture,Original meshes and procedural textures without imported image pixels. Effigies reuse Knight and Sword. Reference rights not independently verified

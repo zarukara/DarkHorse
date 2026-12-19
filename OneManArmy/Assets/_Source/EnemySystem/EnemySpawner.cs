@@ -53,7 +53,10 @@ namespace EnemySystem
                 Vector3 position = _active[i].NextPosition;
                 position.x = Mathf.Clamp(position.x, -_extent, _extent);
                 position.z = Mathf.Clamp(position.z, -_extent, _extent);
-                _active[i].Actor.transform.position = position;
+                var actor = _active[i].Actor;
+                actor.transform.position = position;
+                if (actor.Pose)
+                    actor.Pose.Face(player.Position - position);
             }
         }
 

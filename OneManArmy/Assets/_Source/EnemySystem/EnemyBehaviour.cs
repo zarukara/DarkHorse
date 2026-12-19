@@ -52,6 +52,8 @@ namespace EnemySystem
                 _windup = _config.Windup;
                 _cooldown = _config.Interval;
                 actor.ShowWindup(true);
+                if (actor.Pose)
+                    actor.Pose.Strike(0.16f, 0.53f / Mathf.Max(0.1f, _windup));
             }
             return Vector3.zero;
         }

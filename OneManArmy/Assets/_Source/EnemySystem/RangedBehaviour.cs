@@ -43,6 +43,8 @@ namespace EnemySystem
                 Vector3 direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector3.forward;
                 _shots.Fire(ShotTarget.Player, position, direction, _config.Damage,
                     _config.ProjectileSpeed, _config.AttackRange);
+                if (actor.Pose)
+                    actor.Pose.Strike(0.42f, 1.4f);
                 _cooldown = _config.Interval;
             }
 

@@ -5,6 +5,7 @@ namespace CombatSystem
     public sealed class Combatant : MonoBehaviour
     {
         [SerializeField] private Renderer _body;
+        [SerializeField] private CombatPose _pose;
         [SerializeField, Min(0.01f)] private float _flashDuration = 0.1f;
         [SerializeField] private Color _hitColor = Color.white;
         [SerializeField] private Color _windupColor = Color.yellow;
@@ -15,6 +16,7 @@ namespace CombatSystem
         private bool _preparing;
 
         public Health Health { get; } = new(1);
+        public CombatPose Pose => _pose;
         public Vector3 Position => transform.position;
 
         private void Awake()
@@ -29,6 +31,7 @@ namespace CombatSystem
         {
             transform.SetPositionAndRotation(position, Quaternion.identity);
             Health.Reset(maximum);
+            if (_pose) _pose.ResetPose();
             _flashUntil = 0f;
             _preparing = false;
             _body.SetPropertyBlock(null);
@@ -47,6 +50,15 @@ namespace CombatSystem
             if (current >= previous)
                 return;
 
+            if (_pose)
+            {
+                _pose.Damaged(current <= 0);
+                if (current <= 0)
+                {
+                    _body.SetPropertyBlock(null);
+                    return;
+                }
+            }
             _flashUntil = Time.time + _flashDuration;
             SetColor(_hitColor);
             enabled = true;

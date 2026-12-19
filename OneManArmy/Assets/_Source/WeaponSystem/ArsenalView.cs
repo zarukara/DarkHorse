@@ -1,3 +1,4 @@
+using CombatSystem;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -11,12 +12,38 @@ namespace WeaponSystem
         [Tooltip("Скорость поворота основного оружия при автонаведении, градусов в секунду.")]
         [SerializeField, Min(1f)] private float _primaryTurnSpeed = 1080f;
 
+        [Header("Equipped knight")]
+        [SerializeField] private CombatPose _pose;
+        [SerializeField] private GameObject _sword;
+        [SerializeField] private GameObject _crossbow;
+        [SerializeField] private RuntimeAnimatorController _swordController;
+        [SerializeField] private AnimationClip _slash;
+        [SerializeField] private RuntimeAnimatorController _bowController;
+        [SerializeField] private AnimationClip _shoot;
+        [SerializeField] private Material _edge;
+
+        private int _aimFrame = -1;
+        private float _swingUntil;
+        private Vector3 _strikeDirection;
         private Slot[] _slots;
         private Quaternion _primaryRotation;
 
         public void Bind(WeaponInventory inventory)
         {
             _primaryRotation = transform.rotation;
+            if (_slots != null)
+                foreach (Slot slot in _slots)
+                    slot.Unbind();
+
+            if (_pose)
+            {
+                bool equipped = inventory.Weapons.Count != 0;
+                bool ranged = equipped && inventory.Weapons[0].Config.Type == AttackType.Ranged;
+                _sword.SetActive(equipped && !ranged);
+                _crossbow.SetActive(ranged);
+                _pose.Equip(ranged ? _bowController : _swordController, ranged ? _shoot : _slash);
+            }
+
             _slots = new Slot[inventory.Weapons.Count];
             for (int i = 0; i < _slots.Length; i++)
                 _slots[i] = new Slot(this, inventory.Weapons[i], i);
@@ -24,6 +51,7 @@ namespace WeaponSystem
 
         public void AimPrimary(Vector3 direction, bool manual, float deltaTime)
         {
+            _aimFrame = Time.frameCount;
             Quaternion target = Quaternion.LookRotation(direction);
             _primaryRotation = manual
                 ? target
@@ -33,6 +61,8 @@ namespace WeaponSystem
         public void ResetView()
         {
             _primaryRotation = transform.rotation;
+            _aimFrame = -1;
+            _swingUntil = 0f;
             ClearAttackEffects();
         }
 
@@ -46,6 +76,11 @@ namespace WeaponSystem
         {
             if (_slots == null)
                 return;
+            if (_pose)
+            {
+                Vector3 facing = _aimFrame == Time.frameCount ? _primaryRotation * Vector3.forward : transform.forward;
+                _pose.Face(Time.time < _swingUntil ? _strikeDirection : facing);
+            }
             foreach (Slot slot in _slots)
                 slot.Refresh();
         }
@@ -75,18 +110,27 @@ namespace WeaponSystem
                 _view = view;
                 _weapon = weapon;
                 _index = index;
-                _model = Instantiate(weapon.Config.Model, view.transform).transform;
+                if (index != 0 || !view._pose)
+                {
+                    var source = view._pose
+                        ? (weapon.Config.Type == AttackType.Melee ? view._sword : view._crossbow)
+                        : weapon.Config.Model;
+                    _model = Instantiate(source, view.transform).transform;
+                }
                 // Composite models can keep their own materials on child renderers.
                 if (index > 0 && view._ghost && _model.TryGetComponent(out Renderer modelRenderer))
                     modelRenderer.sharedMaterial = view._ghost;
 
                 if (weapon.Config.Type == AttackType.Melee)
                 {
-                    _mesh = CreateSector(weapon.Config);
+                    _mesh = CreateSector(weapon.Config, view._edge);
                     _sector = new GameObject("Strike sector", typeof(MeshFilter), typeof(MeshRenderer));
                     _sector.GetComponent<MeshFilter>().sharedMesh = _mesh;
                     var renderer = _sector.GetComponent<MeshRenderer>();
-                    renderer.sharedMaterial = view._sector;
+                    if (view._edge)
+                        renderer.sharedMaterials = new[] { view._sector, view._edge };
+                    else
+                        renderer.sharedMaterial = view._sector;
                     renderer.shadowCastingMode = ShadowCastingMode.Off;
                     renderer.receiveShadows = false;
                 }
@@ -98,7 +142,7 @@ namespace WeaponSystem
             public void Reset()
             {
                 _until = 0f;
-                _model.gameObject.SetActive(_index == 0);
+                if (_model) _model.gameObject.SetActive(_index == 0);
                 if (_sector)
                     _sector.SetActive(false);
                 Refresh();
@@ -109,7 +153,17 @@ namespace WeaponSystem
                 _until = Time.time + _view._duration;
                 _originOffset = origin - _view.transform.position;
                 _rotation = Quaternion.LookRotation(direction);
-                _model.gameObject.SetActive(true);
+                if (_model)
+                    _model.gameObject.SetActive(true);
+                else
+                {
+                    _view._swingUntil = _until;
+                    _view._strikeDirection = direction;
+                    _view._primaryRotation = _rotation;
+                    _view._pose.Face(direction);
+                    bool sword = _weapon.Config.Type == AttackType.Melee;
+                    _view._pose.Strike(sword ? 0.46f : 0.42f, sword ? 1.75f : 1.45f);
+                }
                 if (_sector)
                 {
                     _sector.transform.SetPositionAndRotation(origin + Vector3.up * 0.035f, _rotation);
@@ -130,7 +184,7 @@ namespace WeaponSystem
                         _model.gameObject.SetActive(false);
                 }
 
-                if (_index > 0 && !attacking)
+                if (!_model || (_index > 0 && !attacking))
                     return;
 
                 if (_index > 0 && _weapon.Config.Type == AttackType.Ranged)
@@ -145,22 +199,27 @@ namespace WeaponSystem
                 Vector3 offset = _index == 0
                     ? new Vector3(0.48f, 0.85f, 0.75f)
                     : new Vector3(-0.7f, 1.15f + 0.3f * _index, 0.48f);
-                _model.SetPositionAndRotation(_view.transform.position + facing * offset, facing);
+                Quaternion rotation = _view._pose && _weapon.Config.Type == AttackType.Melee
+                    ? facing * Quaternion.Euler(90f, 0f, 0f)
+                    : facing;
+                _model.SetPositionAndRotation(_view.transform.position + facing * offset, rotation);
             }
 
             public void Unbind()
             {
                 _weapon.AttackPerformed -= OnAttack;
+                if (_model)
+                    Destroy(_model.gameObject);
                 if (_mesh)
                     Destroy(_mesh);
                 if (_sector)
                     Destroy(_sector);
             }
 
-            private static Mesh CreateSector(WeaponConfig config)
+            private static Mesh CreateSector(WeaponConfig config, bool highlight)
             {
                 const int segments = 36;
-                var vertices = new Vector3[segments + 2];
+                var vertices = new Vector3[segments + 2 + (highlight ? segments + 1 : 0)];
                 var triangles = new int[segments * 3];
                 for (int i = 0; i <= segments; i++)
                 {
@@ -172,7 +231,37 @@ namespace WeaponSystem
                     triangles[3 * i + 1] = i + 1;
                     triangles[3 * i + 2] = i + 2;
                 }
-                return new Mesh { name = "Strike sector", vertices = vertices, triangles = triangles };
+                var mesh = new Mesh { name = "Strike sector", vertices = vertices, triangles = triangles };
+                if (!highlight)
+                    return mesh;
+
+                // A tapered bright edge follows the exact damage sector.
+                var strip = new int[segments * 6];
+                var uv = new Vector2[vertices.Length];
+                for (int i = 0; i <= segments; i++)
+                {
+                    int outer = i + 1;
+                    int inner = outer + segments + 1;
+                    float u = i / (float)segments;
+                    float width = 0.19f * Mathf.Sin(u * Mathf.PI);
+                    uv[outer] = new Vector2(u, 1f);
+                    uv[inner] = new Vector2(u, 0f);
+                    vertices[inner] = vertices[outer] * (1f - width) + Vector3.up * 0.012f;
+                    if (i == segments)
+                        break;
+                    int t = i * 6;
+                    strip[t] = inner;
+                    strip[t + 1] = outer;
+                    strip[t + 2] = outer + 1;
+                    strip[t + 3] = inner;
+                    strip[t + 4] = outer + 1;
+                    strip[t + 5] = inner + 1;
+                }
+                mesh.vertices = vertices;
+                mesh.uv = uv;
+                mesh.subMeshCount = 2;
+                mesh.SetTriangles(strip, 1);
+                return mesh;
             }
         }
     }
