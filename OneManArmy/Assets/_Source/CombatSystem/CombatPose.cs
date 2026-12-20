@@ -27,9 +27,18 @@ namespace CombatSystem
             _attackId = Animator.StringToHash(_attack.name);
         }
 
-        private void OnEnable()
+        private bool CanAnimate => isActiveAndEnabled && _animator.isActiveAndEnabled &&
+                                   _animator.gameObject.activeInHierarchy;
+
+        private void OnEnable() => ResetAnimation();
+
+        private void ResetAnimation()
         {
             _previous = transform.position;
+            _attackUntil = 0f;
+            // Reattaching a falling model can put it under an inactive pooled actor.
+            if (!CanAnimate) return;
+
             _animator.speed = 1f;
             _animator.SetBool(Moving, false);
             _animator.Play(Idle, 0, 0f);
@@ -48,14 +57,7 @@ namespace CombatSystem
                 Reattach();
 
             transform.localRotation = Quaternion.identity;
-            _previous = transform.position;
-            _attackUntil = 0f;
-            if (isActiveAndEnabled)
-            {
-                _animator.speed = 1f;
-                _animator.SetBool(Moving, false);
-                _animator.Play(Idle, 0, 0f);
-            }
+            ResetAnimation();
         }
 
         public void Face(Vector3 direction)
@@ -67,7 +69,7 @@ namespace CombatSystem
         // The simulation decides when the impact or shot happens.
         public void Strike(float start, float speed)
         {
-            if (_falling) return;
+            if (_falling || !CanAnimate) return;
             _animator.speed = speed;
             _attackUntil = Time.time + _attack.length * (1f - start) / speed;
             _animator.CrossFadeInFixedTime(_attackId, 0.035f, 0, _attack.length * start);
@@ -75,6 +77,7 @@ namespace CombatSystem
 
         public void Damaged(bool lethal)
         {
+            if (!CanAnimate) return;
             if (lethal)
             {
                 _falling = true;
@@ -98,6 +101,7 @@ namespace CombatSystem
                 return;
             }
 
+            if (!CanAnimate) return;
             if (_attackUntil > 0f && Time.time >= _attackUntil)
             {
                 _animator.speed = 1f;
