@@ -9,14 +9,14 @@ namespace UISystem
         [SerializeField] private TMP_Text _timer;
         [SerializeField] private TMP_Text _waveAndGold;
         [SerializeField] private TMP_Text _progress;
-        [SerializeField] private TMP_Text _health;
-        [SerializeField] private RectTransform _healthFill;
+        [SerializeField] private GameObject _completionMessage;
+        [SerializeField] private TMP_Text _summary;
 
         private int _displayedSeconds = -1;
 
         public void ResetView(int seconds)
         {
-            gameObject.SetActive(true);
+            _completionMessage.SetActive(false);
             SetTime(seconds);
         }
 
@@ -45,10 +45,12 @@ namespace UISystem
                 _progress.SetText("Уровень {0}     Опыт {1}/{2}     Очки {3}", level, experience, required, points);
         }
 
-        public void SetHealth(int current, int maximum)
+        public void ShowCompletion(int wave, int kills, long gold, long experience)
         {
-            _health.SetText("Здоровье  {0} / {1}", current, maximum);
-            _healthFill.anchorMax = new Vector2((float)current / maximum, 1f);
+            _summary.text = $"<size=125%>Волна {wave} завершена</size>\n\n" +
+                $"Убито противников: {kills}\nПолучено золота: {gold}\nПолучено опыта: {experience}\n\n" +
+                "Enter — следующая волна\nR — повторить волну\nEsc — главное меню";
+            _completionMessage.SetActive(true);
         }
 
 #if UNITY_EDITOR

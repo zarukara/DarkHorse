@@ -3827,15 +3827,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 128bfbf5b27e9b546b5b886a3eb64ac3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CoreSystem::CoreSystem.MainMenuActions
-  parentReference:
-    TypeName:
-  autoRun: 1
-  autoInjectGameObjects: []
   _arcadeScene: CombatSandbox
   _loadout: {fileID: 766812654}
-  _home: {fileID: 1843075448}
-  _equipment: {fileID: 766812653}
-  _logo: {fileID: 1505847420}
 --- !u!1 &766812652
 GameObject:
   m_ObjectHideFlags: 0

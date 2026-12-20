@@ -3,6 +3,7 @@ using EnemySystem;
 using PlayerSystem;
 using UISystem;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using VContainer.Unity;
 using WeaponSystem;
 
@@ -10,6 +11,8 @@ namespace CoreSystem
 {
     public sealed class CombatRun : IStartable, ITickable, IDisposable
     {
+        private const int MainMenuBuildIndex = 0;
+
         private readonly Arena _arena;
         private readonly PlayerMotor _player;
         private readonly FollowCamera _camera;
@@ -21,11 +24,10 @@ namespace CoreSystem
         private readonly IWaveSource _waves;
         private readonly WaveHud _hud;
         private readonly RunProgress _progress;
-        private readonly RunScreens _screens;
         private readonly GoldPickups _coins;
         private readonly Vector3 _start;
 
-        private enum RunState { Ready, Running, Completed, Dying, Dead, Leaving }
+        private enum RunState { Ready, Running, Completed, Dead, Leaving }
         private RunState _state;
         private double _remainingSeconds;
 
@@ -37,7 +39,7 @@ namespace CoreSystem
 
         public CombatRun(Arena arena, PlayerMotor player, FollowCamera camera, PlayerControls controls,
             EnemySpawner enemies, ProjectilePool shots, WeaponInventory inventory, ArsenalView arsenal,
-            IWaveSource waves, WaveHud hud, RunProgress progress, GoldPickups coins, RunScreens screens)
+            IWaveSource waves, WaveHud hud, RunProgress progress, GoldPickups coins)
         {
             _arena = arena;
             _player = player;
@@ -51,7 +53,6 @@ namespace CoreSystem
             _hud = hud;
             _progress = progress;
             _coins = coins;
-            _screens = screens;
             _start = player.transform.position;
         }
 
@@ -59,28 +60,10 @@ namespace CoreSystem
         {
             _arsenal.Bind(_inventory);
             _player.Actor.Health.Died += OnDeath;
-            _player.Actor.Health.HealthChanged += OnHealthChanged;
-            _screens.IntermissionFinished += OnIntermissionFinished;
-            _screens.MenuRequested += Leave;
             _enemies.EnemyKilled += OnKill;
             _progress.GoldChanged += OnGoldChanged;
             _progress.ExperienceChanged += OnExperienceChanged;
             NextWave();
-        }
-
-        private void OnIntermissionFinished()
-        {
-            if (_state == RunState.Completed)
-                _state = RunState.Ready;
-        }
-
-        private void Leave(bool chooseEquipment)
-        {
-            if (_state == RunState.Leaving) return;
-            _state = RunState.Leaving;
-            _screens.Hide();
-            _coins.Clear();
-            MainMenuActions.Open(chooseEquipment);
         }
 
         private void NextWave()
@@ -92,7 +75,6 @@ namespace CoreSystem
 
         private void Restart()
         {
-            _screens.Hide();
             _coins.Clear();
             _progress.RestoreCheckpoint();
             _arena.ApplySize();
@@ -107,7 +89,6 @@ namespace CoreSystem
 
             _remainingSeconds = Wave.Duration;
             _hud.ResetView(Wave.Duration);
-            _hud.SetHealth(_player.Actor.Health.Current, _player.Actor.Health.Maximum);
             OnGoldChanged(_progress.Gold);
             OnExperienceChanged(_progress.Experience, _progress.RequiredExperience);
 #if UNITY_EDITOR
@@ -124,25 +105,19 @@ namespace CoreSystem
 
             if (_controls.ReturnToMenuPressed)
             {
-                Leave(false);
+                _state = RunState.Leaving;
+                _coins.Clear();
+                SceneManager.LoadSceneAsync(MainMenuBuildIndex, LoadSceneMode.Single);
                 return;
             }
 
-            if (_state == RunState.Dying)
-            {
-                ShowDefeat();
-                return;
-            }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_controls.RestartPressed)
             {
                 Restart();
                 return;
             }
-#endif
 
-            if (_state == RunState.Ready)
+            if (_state == RunState.Completed && _controls.NextWavePressed)
             {
                 NextWave();
                 return;
@@ -151,14 +126,12 @@ namespace CoreSystem
             if (_state != RunState.Running)
                 return;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_controls.InvulnerabilityPressed)
             {
                 var health = _player.Actor.Health;
                 health.IsInvulnerable = !health.IsInvulnerable;
                 Debug.Log($"Invulnerability: {health.IsInvulnerable}");
             }
-#endif
 
             // Resolve hits in the final slice of combat before awarding the wave.
             double deltaTime = Math.Min(Time.deltaTime, _remainingSeconds);
@@ -212,13 +185,9 @@ namespace CoreSystem
 #if UNITY_EDITOR
             _hud.SetEnemyCount(0);
 #endif
-            _hud.gameObject.SetActive(false);
-            _screens.ShowResults(WaveNumber);
+            _hud.ShowCompletion(WaveNumber, _progress.Kills, _progress.WaveGold, _progress.WaveExperience);
             WaveCompleted?.Invoke();
         }
-
-        private void OnHealthChanged(int previous, int current) =>
-            _hud.SetHealth(current, _player.Actor.Health.Maximum);
 
         private void OnGoldChanged(long value) => _hud.SetGold(WaveNumber, value);
 
@@ -234,30 +203,16 @@ namespace CoreSystem
 
         private void OnDeath()
         {
-            if (_state != RunState.Running) return;
-            // A lethal projectile can still be inside its pool's iteration.
-            _state = RunState.Dying;
-            _player.gameObject.SetActive(false);
-        }
-
-        private void ShowDefeat()
-        {
             _state = RunState.Dead;
-            _enemies.RecycleDead();
-            _enemies.Clear();
-            _shots.Clear();
             _coins.Clear();
             _arsenal.ClearAttackEffects();
-            _hud.gameObject.SetActive(false);
-            _screens.ShowGameOver(WaveNumber);
+            _player.gameObject.SetActive(false);
+            Debug.Log("Player died. Press R to restart.");
         }
 
         public void Dispose()
         {
             _player.Actor.Health.Died -= OnDeath;
-            _player.Actor.Health.HealthChanged -= OnHealthChanged;
-            _screens.IntermissionFinished -= OnIntermissionFinished;
-            _screens.MenuRequested -= Leave;
             _enemies.EnemyKilled -= OnKill;
             _progress.GoldChanged -= OnGoldChanged;
             _progress.ExperienceChanged -= OnExperienceChanged;
