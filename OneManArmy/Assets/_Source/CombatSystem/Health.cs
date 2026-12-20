@@ -13,6 +13,7 @@ namespace CombatSystem
 
         public event Action<int, int> HealthChanged;
         public event Action Died;
+        internal event Action Damaged;
 
         public Health(int maximum) => Reset(maximum);
 
@@ -38,6 +39,7 @@ namespace CombatSystem
 #endif
 
             SetCurrent(Math.Max(0, Current - amount));
+            Damaged?.Invoke();
             if (!IsAlive)
                 Died?.Invoke();
         }

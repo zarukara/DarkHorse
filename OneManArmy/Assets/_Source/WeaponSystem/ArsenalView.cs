@@ -22,15 +22,10 @@ namespace WeaponSystem
         [SerializeField] private AnimationClip _shoot;
         [SerializeField] private Material _edge;
 
-        private int _aimFrame = -1;
-        private float _swingUntil;
-        private Vector3 _strikeDirection;
         private Slot[] _slots;
-        private Quaternion _primaryRotation;
 
         public void Bind(WeaponInventory inventory)
         {
-            _primaryRotation = transform.rotation;
             if (_slots != null)
                 foreach (Slot slot in _slots)
                     slot.Unbind();
@@ -51,36 +46,26 @@ namespace WeaponSystem
 
         public void AimPrimary(Vector3 direction, bool manual, float deltaTime)
         {
-            _aimFrame = Time.frameCount;
-            Quaternion target = Quaternion.LookRotation(direction);
-            _primaryRotation = manual
-                ? target
-                : Quaternion.RotateTowards(_primaryRotation, target, _primaryTurnSpeed * deltaTime);
+            if (_slots.Length > 0)
+                _slots[0].Aim(direction, manual, deltaTime);
         }
 
         public void ResetView()
         {
-            _primaryRotation = transform.rotation;
-            _aimFrame = -1;
-            _swingUntil = 0f;
-            ClearAttackEffects();
+            foreach (Slot slot in _slots)
+                slot.Reset();
         }
 
         public void ClearAttackEffects()
         {
             foreach (Slot slot in _slots)
-                slot.Reset();
+                slot.ClearAttackEffects();
         }
 
         private void LateUpdate()
         {
             if (_slots == null)
                 return;
-            if (_pose)
-            {
-                Vector3 facing = _aimFrame == Time.frameCount ? _primaryRotation * Vector3.forward : transform.forward;
-                _pose.Face(Time.time < _swingUntil ? _strikeDirection : facing);
-            }
             foreach (Slot slot in _slots)
                 slot.Refresh();
         }
@@ -104,6 +89,7 @@ namespace WeaponSystem
             private float _until;
             private Vector3 _originOffset;
             private Quaternion _rotation;
+            private Vector3 _strikeDirection;
 
             public Slot(ArsenalView view, Weapon weapon, int index)
             {
@@ -139,7 +125,21 @@ namespace WeaponSystem
                 Reset();
             }
 
+            public void Aim(Vector3 direction, bool manual, float deltaTime)
+            {
+                Quaternion target = Quaternion.LookRotation(direction);
+                _rotation = manual
+                    ? target
+                    : Quaternion.RotateTowards(_rotation, target, _view._primaryTurnSpeed * deltaTime);
+            }
+
             public void Reset()
+            {
+                _rotation = _view.transform.rotation;
+                ClearAttackEffects();
+            }
+
+            public void ClearAttackEffects()
             {
                 _until = 0f;
                 if (_model) _model.gameObject.SetActive(_index == 0);
@@ -152,21 +152,23 @@ namespace WeaponSystem
             {
                 _until = Time.time + _view._duration;
                 _originOffset = origin - _view.transform.position;
-                _rotation = Quaternion.LookRotation(direction);
+                Quaternion strikeRotation = Quaternion.LookRotation(direction);
                 if (_model)
+                {
+                    if (_index > 0)
+                        _rotation = strikeRotation;
                     _model.gameObject.SetActive(true);
+                }
                 else
                 {
-                    _view._swingUntil = _until;
-                    _view._strikeDirection = direction;
-                    _view._primaryRotation = _rotation;
-                    _view._pose.Face(direction);
+                    _rotation = strikeRotation;
+                    _strikeDirection = direction;
                     bool sword = _weapon.Config.Type == AttackType.Melee;
                     _view._pose.Strike(sword ? 0.46f : 0.42f, sword ? 1.75f : 1.45f);
                 }
                 if (_sector)
                 {
-                    _sector.transform.SetPositionAndRotation(origin + Vector3.up * 0.035f, _rotation);
+                    _sector.transform.SetPositionAndRotation(origin + Vector3.up * 0.035f, strikeRotation);
                     _sector.SetActive(true);
                 }
                 Refresh();
@@ -184,6 +186,13 @@ namespace WeaponSystem
                         _model.gameObject.SetActive(false);
                 }
 
+                if (_index == 0 && _view._pose)
+                {
+                    // Hold the strike pose while tracking the next aim independently.
+                    _view._pose.Face(attacking ? _strikeDirection : _rotation * Vector3.forward);
+                    return;
+                }
+
                 if (!_model || (_index > 0 && !attacking))
                     return;
 
@@ -195,14 +204,13 @@ namespace WeaponSystem
                     return;
                 }
 
-                Quaternion facing = _index == 0 ? _view._primaryRotation : _rotation;
                 Vector3 offset = _index == 0
                     ? new Vector3(0.48f, 0.85f, 0.75f)
                     : new Vector3(-0.7f, 1.15f + 0.3f * _index, 0.48f);
                 Quaternion rotation = _view._pose && _weapon.Config.Type == AttackType.Melee
-                    ? facing * Quaternion.Euler(90f, 0f, 0f)
-                    : facing;
-                _model.SetPositionAndRotation(_view.transform.position + facing * offset, rotation);
+                    ? _rotation * Quaternion.Euler(90f, 0f, 0f)
+                    : _rotation;
+                _model.SetPositionAndRotation(_view.transform.position + _rotation * offset, rotation);
             }
 
             public void Unbind()

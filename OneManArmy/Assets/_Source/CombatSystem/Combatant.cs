@@ -22,10 +22,10 @@ namespace CombatSystem
         private void Awake()
         {
             _tint = new MaterialPropertyBlock();
-            Health.HealthChanged += OnHealthChanged;
+            Health.Damaged += OnDamaged;
         }
 
-        private void OnDestroy() => Health.HealthChanged -= OnHealthChanged;
+        private void OnDestroy() => Health.Damaged -= OnDamaged;
 
         public void Respawn(int maximum, Vector3 position)
         {
@@ -45,15 +45,13 @@ namespace CombatSystem
                 RestoreColor();
         }
 
-        private void OnHealthChanged(int previous, int current)
+        private void OnDamaged()
         {
-            if (current >= previous)
-                return;
-
             if (_pose)
             {
-                _pose.Damaged(current <= 0);
-                if (current <= 0)
+                bool lethal = !Health.IsAlive;
+                _pose.Damaged(lethal);
+                if (lethal)
                 {
                     _body.SetPropertyBlock(null);
                     return;
