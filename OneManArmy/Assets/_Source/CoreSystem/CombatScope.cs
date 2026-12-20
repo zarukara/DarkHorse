@@ -21,6 +21,7 @@ namespace CoreSystem
         [SerializeField] private ProgressionConfig _progression;
         [SerializeField] private Projectile _projectile;
         [SerializeField] private WaveHud _waveHud;
+        [SerializeField] private RunScreens _screens;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -37,6 +38,7 @@ namespace CoreSystem
                 Lifetime.Singleton);
             builder.RegisterInstance(_projectile);
             builder.RegisterInstance(_waveHud);
+            builder.RegisterComponent(_screens);
 
             builder.Register<PlayerControls>(Lifetime.Singleton);
             builder.Register<ProjectilePool>(Lifetime.Singleton);

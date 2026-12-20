@@ -8,7 +8,7 @@ namespace CoreSystem
     {
         private struct Balance
         {
-            public long Gold;
+            public long Gold, EarnedGold, TotalKills;
             public int Level, Experience, SkillPoints;
         }
 
@@ -17,6 +17,8 @@ namespace CoreSystem
         private Balance _checkpoint;
 
         public long Gold => _current.Gold;
+        public long EarnedGold => _current.EarnedGold;
+        public long TotalKills => _current.TotalKills;
         public long WaveGold { get; private set; }
         public int Kills { get; private set; }
 
@@ -47,7 +49,11 @@ namespace CoreSystem
                 GoldChanged?.Invoke(Gold);
         }
 
-        internal void RecordKill() => Kills++;
+        internal void RecordKill()
+        {
+            Kills++;
+            _current.TotalKills++;
+        }
 
         public void AddExperience(int amount)
         {
@@ -80,6 +86,7 @@ namespace CoreSystem
 
             long added = Math.Min(amount, long.MaxValue - Gold);
             _current.Gold += added;
+            _current.EarnedGold += Math.Min(added, long.MaxValue - _current.EarnedGold);
             WaveGold += Math.Min(added, long.MaxValue - WaveGold);
             GoldChanged?.Invoke(Gold);
         }
