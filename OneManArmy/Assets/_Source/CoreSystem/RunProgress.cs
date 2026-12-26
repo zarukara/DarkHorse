@@ -43,7 +43,7 @@ namespace CoreSystem
             Kills = 0;
             WaveGold = 0;
             WaveExperience = 0;
-            if (previous.Experience != Experience || previous.Level != Level)
+            if (previous.Experience != Experience || previous.Level != Level || previous.SkillPoints != SkillPoints)
                 ExperienceChanged?.Invoke(Experience, RequiredExperience);
             if (previous.Gold != Gold)
                 GoldChanged?.Invoke(Gold);
@@ -88,6 +88,21 @@ namespace CoreSystem
             _current.Gold += added;
             _current.EarnedGold += Math.Min(added, long.MaxValue - _current.EarnedGold);
             WaveGold += Math.Min(added, long.MaxValue - WaveGold);
+            GoldChanged?.Invoke(Gold);
+        }
+
+        internal bool TrySpendPoints(int cost)
+        {
+            if (cost < 1 || SkillPoints < cost) return false;
+            _current.SkillPoints -= cost;
+            return true;
+        }
+
+        // Sale proceeds change the wallet, never the wave rewards or lifetime earnings.
+        internal void CreditSale(long value)
+        {
+            if (value <= 0) return;
+            _current.Gold += Math.Min(value, long.MaxValue - Gold);
             GoldChanged?.Invoke(Gold);
         }
 

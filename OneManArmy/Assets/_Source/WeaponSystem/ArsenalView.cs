@@ -109,7 +109,7 @@ namespace WeaponSystem
 
                 if (weapon.Config.Type == AttackType.Melee)
                 {
-                    _mesh = CreateSector(weapon.Config, view._edge);
+                    _mesh = CreateSector(weapon.Stats, view._edge);
                     _sector = new GameObject("Strike sector", typeof(MeshFilter), typeof(MeshRenderer));
                     _sector.GetComponent<MeshFilter>().sharedMesh = _mesh;
                     var renderer = _sector.GetComponent<MeshRenderer>();
@@ -224,15 +224,15 @@ namespace WeaponSystem
                     Destroy(_sector);
             }
 
-            private static Mesh CreateSector(WeaponConfig config, bool highlight)
+            private static Mesh CreateSector(WeaponStats stats, bool highlight)
             {
                 const int segments = 36;
                 var vertices = new Vector3[segments + 2 + (highlight ? segments + 1 : 0)];
                 var triangles = new int[segments * 3];
                 for (int i = 0; i <= segments; i++)
                 {
-                    float angle = config.Arc * (i / (float)segments - 0.5f);
-                    vertices[i + 1] = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * config.Range;
+                    float angle = stats.Arc * (i / (float)segments - 0.5f);
+                    vertices[i + 1] = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * stats.Range;
                     if (i == segments)
                         break;
                     triangles[3 * i] = 0;

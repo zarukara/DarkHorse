@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace UISystem
 {
     [DisallowMultipleComponent]
-    public sealed class RunPanel : MonoBehaviour
+    public class RunPanel : MonoBehaviour
     {
         [SerializeField] private TMP_Text[] _values;
         [SerializeField] private Button _primary;
@@ -18,8 +18,7 @@ namespace UISystem
 
         public void Show(Action primary, string[] values, Action menu = null)
         {
-            for (int i = 0; i < _values.Length; i++)
-                _values[i].text = values[i];
+            SetValues(values);
 
             _openedFrame = Time.frameCount;
             _onPrimary = primary;
@@ -28,13 +27,19 @@ namespace UISystem
             _primary.Select();
         }
 
-        private void OnEnable()
+        public void SetValues(params string[] values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                _values[i].text = values[i];
+        }
+
+        protected void OnEnable()
         {
             _primary.onClick.AddListener(Continue);
             if (_menu) _menu.onClick.AddListener(Leave);
         }
 
-        private void OnDisable()
+        protected void OnDisable()
         {
             _primary.onClick.RemoveListener(Continue);
             if (_menu) _menu.onClick.RemoveListener(Leave);

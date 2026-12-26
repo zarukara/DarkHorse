@@ -22,6 +22,7 @@ namespace CoreSystem
         private readonly WaveHud _hud;
         private readonly RunProgress _progress;
         private readonly RunScreens _screens;
+        private readonly RunUpgrades _upgrades;
         private readonly GoldPickups _coins;
         private readonly Vector3 _start;
 
@@ -37,7 +38,8 @@ namespace CoreSystem
 
         public CombatRun(Arena arena, PlayerMotor player, FollowCamera camera, PlayerControls controls,
             EnemySpawner enemies, ProjectilePool shots, WeaponInventory inventory, ArsenalView arsenal,
-            IWaveSource waves, WaveHud hud, RunProgress progress, GoldPickups coins, RunScreens screens)
+            IWaveSource waves, WaveHud hud, RunProgress progress, GoldPickups coins, RunScreens screens,
+            RunUpgrades upgrades)
         {
             _arena = arena;
             _player = player;
@@ -52,12 +54,12 @@ namespace CoreSystem
             _progress = progress;
             _coins = coins;
             _screens = screens;
+            _upgrades = upgrades;
             _start = player.transform.position;
         }
 
         public void Start()
         {
-            _arsenal.Bind(_inventory);
             _player.Actor.Health.Died += OnDeath;
             _player.Actor.Health.HealthChanged += OnHealthChanged;
             _screens.IntermissionFinished += OnIntermissionFinished;
@@ -87,10 +89,11 @@ namespace CoreSystem
         {
             Wave = _waves.Next();
             _progress.SaveCheckpoint();
-            Restart();
+            _upgrades.SaveCheckpoint();
+            StartWave();
         }
 
-        private void Restart()
+        private void StartWave()
         {
             _screens.Hide();
             _coins.Clear();
@@ -100,7 +103,9 @@ namespace CoreSystem
             _shots.Clear();
             _inventory.Reset();
             _player.gameObject.SetActive(true);
-            _player.Respawn(_start);
+            var skills = _upgrades.Skills;
+            _player.Respawn(_start, skills.Health, skills.Speed, skills.Acceleration);
+            _arsenal.Bind(_inventory);
             _camera.ResetView();
             _arsenal.ResetView();
             Physics.SyncTransforms();
@@ -137,7 +142,8 @@ namespace CoreSystem
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_controls.RestartPressed)
             {
-                Restart();
+                _upgrades.RestoreCheckpoint();
+                StartWave();
                 return;
             }
 #endif
@@ -213,7 +219,8 @@ namespace CoreSystem
             _hud.SetEnemyCount(0);
 #endif
             _hud.gameObject.SetActive(false);
-            _screens.ShowResults(WaveNumber);
+            _upgrades.Begin(WaveNumber);
+            _screens.ShowCharacter(WaveNumber);
             WaveCompleted?.Invoke();
         }
 
@@ -228,7 +235,9 @@ namespace CoreSystem
         private void OnKill(Vector3 position, EnemyConfig enemy)
         {
             _progress.RecordKill();
-            _progress.AddExperience(Mathf.RoundToInt(enemy.Experience * Wave.Experience));
+            int experience = Mathf.RoundToInt(enemy.Experience * Wave.Experience);
+            _progress.AddExperience(experience);
+            _inventory.EarnExperience(experience);
             _coins.Drop(position, Mathf.RoundToInt(enemy.Gold * Wave.Gold));
         }
 

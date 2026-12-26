@@ -20,14 +20,16 @@ namespace CoreSystem
 
         private readonly ProgressionConfig _config;
         private readonly RunProgress _progress;
+        private readonly HeroSkills _skills;
         private readonly ObjectPool<Coin> _pool;
         private readonly List<Coin> _active = new(128);
         private readonly float _height;
 
-        public GoldPickups(ProgressionConfig config, RunProgress progress)
+        public GoldPickups(ProgressionConfig config, RunProgress progress, HeroSkills skills)
         {
             _config = config;
             _progress = progress;
+            _skills = skills;
             _height = config.CoinPrefab.localScale.y;
             _pool = new ObjectPool<Coin>(() => new Coin(Object.Instantiate(config.CoinPrefab)),
                 actionOnRelease: coin => coin.Model.gameObject.SetActive(false),
@@ -52,7 +54,7 @@ namespace CoreSystem
         public void Tick(float deltaTime, Vector3 player)
         {
             player.y = _height;
-            float radius = Mathf.Max(_config.AttractionRadius, _config.PickupRadius);
+            float radius = Mathf.Max(_skills.AttractionRadius, _config.PickupRadius);
             float pickupSquared = _config.PickupRadius * _config.PickupRadius;
             long collected = 0;
             for (int i = _active.Count - 1; i >= 0; i--)

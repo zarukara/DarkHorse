@@ -20,3 +20,28 @@ MonoBehaviour:
   Arc: 120
   ProjectileSpeed: 18
   Model: {fileID: 2634648144764666824, guid: 0738cf200e441ad47be5965eefaec276, type: 3}
+  Price: 45
+  FirstLevelExperience: 35
+  ExperienceIncrease: 25
+  MaxLevel: 10
+  Upgrades:
+  - Title: "\u0422\u044F\u0436\u0451\u043B\u044B\u0435 \u0431\u043E\u043B\u0442\u044B"
+    Stat: 0
+    Bonus: 6
+    Level: 1
+    Price: 20
+  - Title: "\u0411\u044B\u0441\u0442\u0440\u044B\u0439 \u0432\u0437\u0432\u043E\u0434"
+    Stat: 1
+    Bonus: -0.15
+    Level: 2
+    Price: 35
+  - Title: "\u0423\u0441\u0438\u043B\u0435\u043D\u043D\u044B\u0435 \u043F\u043B\u0435\u0447\u0438"
+    Stat: 2
+    Bonus: 3
+    Level: 3
+    Price: 50
+  - Title: "\u041B\u0451\u0433\u043A\u0430\u044F \u0442\u0435\u0442\u0438\u0432\u0430"
+    Stat: 4
+    Bonus: 6
+    Level: 4
+    Price: 65

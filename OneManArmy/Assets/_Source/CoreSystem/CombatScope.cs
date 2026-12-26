@@ -31,7 +31,10 @@ namespace CoreSystem
             builder.RegisterInstance(_arsenal);
             builder.RegisterInstance(_waves);
             builder.RegisterInstance(_arcade);
+            builder.RegisterInstance(_loadout);
             builder.RegisterInstance(_progression);
+            builder.Register<HeroSkills>(Lifetime.Singleton);
+            builder.Register<RunUpgrades>(Lifetime.Singleton);
             builder.Register<RunProgress>(Lifetime.Singleton);
             builder.Register<GoldPickups>(Lifetime.Singleton);
             builder.Register<IWaveSource>(_ => new ArcadeWaveSource(_arcade, System.Environment.TickCount),

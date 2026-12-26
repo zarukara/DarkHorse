@@ -16,17 +16,25 @@ namespace PlayerSystem
         private Vector3 _velocity;
         public Combatant Actor => _actor;
 
-        public void Respawn(Vector3 position)
+        public int BaseHealth => _health;
+        public float BaseSpeed => _speed;
+        public float BaseAcceleration => _acceleration;
+        private float _moveSpeed;
+        private float _moveAcceleration;
+
+        public void Respawn(Vector3 position, int maximumHealth, float speed, float acceleration)
         {
+            _moveSpeed = speed;
+            _moveAcceleration = acceleration;
             _velocity = Vector3.zero;
             _controller.enabled = false;
-            _actor.Respawn(_health, position);
+            _actor.Respawn(maximumHealth, position);
             _controller.enabled = true;
         }
 
         public void Move(Vector3 input, float deltaTime)
         {
-            _velocity = Vector3.MoveTowards(_velocity, input * _speed, _acceleration * deltaTime);
+            _velocity = Vector3.MoveTowards(_velocity, input * _moveSpeed, _moveAcceleration * deltaTime);
             if (_velocity.sqrMagnitude > 0f)
                 _controller.Move(_velocity * deltaTime);
         }

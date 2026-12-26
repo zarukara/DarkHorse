@@ -16,6 +16,101 @@ MonoBehaviour:
   ExperienceIncrease: 12
   MaxLevel: 100
   PointsPerLevel: 1
+  Branches:
+  - Title: "\u0421\u0442\u043E\u0439\u043A\u043E\u0441\u0442\u044C"
+    Tiers:
+    - Choices:
+      - Title: "\u0417\u0430\u043A\u0430\u043B\u043A\u0430"
+        Description: "Максимальное здоровье увеличится на {amount}."
+        Cost: 1
+        Effect: 0
+        Amount: 25
+    - Choices:
+      - Title: "\u0421\u0442\u0430\u043B\u044C\u043D\u043E\u0439 \u0434\u0443\u0445"
+        Description: "Максимальное здоровье увеличится на {amount}."
+        Cost: 1
+        Effect: 0
+        Amount: 15
+      - Title: "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430"
+        Description: "Ускорение вырастет на {amount} м/с за секунду."
+        Cost: 1
+        Effect: 2
+        Amount: 15
+      - Title: "\u041C\u0430\u0440\u0448"
+        Description: "Скорость передвижения увеличится на {amount} м/с."
+        Cost: 1
+        Effect: 1
+        Amount: 0.75
+    - Choices:
+      - Title: "\u0411\u0430\u0441\u0442\u0438\u043E\u043D"
+        Description: "Максимальное здоровье увеличится на {amount}."
+        Cost: 2
+        Effect: 0
+        Amount: 50
+  - Title: "\u041C\u0430\u043D\u0451\u0432\u0440"
+    Tiers:
+    - Choices:
+      - Title: "\u041B\u0451\u0433\u043A\u0438\u0439 \u0448\u0430\u0433"
+        Description: "Скорость передвижения увеличится на {amount} м/с."
+        Cost: 1
+        Effect: 1
+        Amount: 1
+    - Choices:
+      - Title: "\u0420\u044B\u0432\u043E\u043A"
+        Description: "Ускорение вырастет на {amount} м/с за секунду."
+        Cost: 1
+        Effect: 2
+        Amount: 20
+      - Title: "\u041F\u0435\u0440\u0435\u0434\u044B\u0448\u043A\u0430"
+        Description: "Максимальное здоровье увеличится на {amount}."
+        Cost: 1
+        Effect: 0
+        Amount: 15
+      - Title: "\u0421\u043E\u0431\u0438\u0440\u0430\u0442\u0435\u043B\u044C"
+        Description: "Монеты начнут притягиваться на {amount} м дальше."
+        Cost: 1
+        Effect: 3
+        Amount: 1.5
+    - Choices:
+      - Title: "\u0412\u0442\u043E\u0440\u043E\u0435 \u0434\u044B\u0445\u0430\u043D\u0438\u0435"
+        Description: "Скорость передвижения увеличится на {amount} м/с."
+        Cost: 2
+        Effect: 1
+        Amount: 2
+  - Title: "\u0410\u0440\u0441\u0435\u043D\u0430\u043B"
+    Tiers:
+    - Choices:
+      - Title: "\u041F\u0435\u0440\u0435\u0432\u044F\u0437\u044C"
+        Description: "Дополнительные слоты оружия  +{amount}"
+        Cost: 1
+        Effect: 4
+        Amount: 1
+    - Choices:
+      - Title: "\u0418\u0441\u043A\u0430\u0442\u0435\u043B\u044C"
+        Description: "Радиус притяжения монет увеличится на {amount} м."
+        Cost: 1
+        Effect: 3
+        Amount: 2
+      - Title: "\u041C\u043E\u0431\u0438\u043B\u044C\u043D\u043E\u0441\u0442\u044C"
+        Description: "Скорость передвижения увеличится на {amount} м/с."
+        Cost: 1
+        Effect: 1
+        Amount: 0.5
+      - Title: "\u0412\u044B\u043D\u043E\u0441\u043B\u0438\u0432\u043E\u0441\u0442\u044C"
+        Description: "Максимальное здоровье увеличится на {amount}."
+        Cost: 1
+        Effect: 0
+        Amount: 20
+    - Choices:
+      - Title: "\u041E\u0440\u0443\u0436\u0435\u043D\u043E\u0441\u0435\u0446"
+        Description: "Дополнительные слоты оружия  +{amount}"
+        Cost: 2
+        Effect: 4
+        Amount: 3
+  InitialCapacity: 2
+  OfferCount: 3
+  ResalePercent: 50
+  GoldPerWeaponLevel: 2
   CoinPrefab: {fileID: 6675768534239327832, guid: d87a1d3086b963d4b8a3a045ca86692c, type: 3}
   AttractionRadius: 3.5
   PickupRadius: 0.55
